@@ -324,7 +324,7 @@ PG.addEventListener('scroll',()=>{const y=PG.getBoundingClientRect().top+PG.clie
 <style>
 #cat{position:fixed;inset:0;z-index:16;background:#2A3040;display:flex;flex-direction:column}#cat[hidden]{display:none}
 #cat .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#06307C;color:#fff}
-#cat .bar b{flex:1;min-width:140px}
+#cat .bar b{flex:1;min-width:140px}#cat .bar a[hidden]{display:none}
 #cat .bar button,#cat .bar a{font:inherit;font-size:14px;font-weight:700;color:#06307C;background:#fff;border:0;border-radius:8px;padding:8px 12px;text-decoration:none;cursor:pointer}
 #catpages{flex:1;overflow:auto;padding:12px}
 #catpages canvas{display:block;width:100%;max-width:880px;aspect-ratio:210/297;margin:0 auto 12px;background:#fff}
@@ -332,11 +332,17 @@ PG.addEventListener('scroll',()=>{const y=PG.getBoundingClientRect().top+PG.clie
 #catmsg{color:#fff;text-align:center;padding:24px}#catmsg:empty{display:none}
 </style>
 <div id="cat" hidden role="dialog" aria-label="테라코 카탈로그">
- <div class="bar"><b>테라코 EIFS 카탈로그 (2025)</b><button type="button" id="catzoom">크게 보기</button><a href="terraco-eifs-catalog.pdf" target="_blank" rel="noopener">파일 열기</a><button type="button" id="catx">닫기</button></div>
+ <div class="bar"><b>테라코 EIFS 카탈로그 (2025)</b><button type="button" id="catzoom">크게 보기</button><a href="pdf/terraco-eifs-catalog.pdf" target="_blank" rel="noopener">파일 열기</a><button type="button" id="catx">닫기</button></div>
  <div id="catpages"><div id="catmsg"></div></div>
 </div>
 <script>
-(()=>{const FILE='terraco-eifs-catalog.pdf',LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+(()=>{const ORI='테라코외단열스타코EIFS-Brochure-A4-20250211-S.pdf';
+/* PDF를 올린 위치·이름이 달라도 찾아 보는 후보 */
+const NAMES=['terraco-eifs-catalog.pdf',ORI,ORI.normalize('NFD'),'terraco-eifs-catalog.pdf.pdf','terraco-eifs-catalog.PDF'];
+const CAND=['pdf/terraco-eifs-catalog.pdf',...NAMES,...NAMES.map(n=>'../'+n),'images/terraco-eifs-catalog.pdf'];
+const A=document.querySelector('#cat .bar a');
+async function find(){for(const f of CAND){try{if((await fetch(f,{method:'HEAD'})).ok)return f}catch(e){}}return null}
+const LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const box=document.getElementById('cat'),P=document.getElementById('catpages'),M=document.getElementById('catmsg'),Z=document.getElementById('catzoom');
 let doc,io,busy,queue=Promise.resolve();
 const lib=()=>window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src=LIB+'pdf.min.js';t.onload=ok;t.onerror=()=>{t.remove();no()};document.head.appendChild(t)});
@@ -346,8 +352,10 @@ function draw(c){queue=queue.then(async()=>{if(c.dataset.done)return;const pg=aw
 /* 화면에 보이는 쪽만 그리고, 멀어진 쪽은 비워 휴대폰 메모리를 아낌 */
 function watch(){if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting)draw(c);else if(c.dataset.done){delete c.dataset.done;c.width=c.height=1}}),{root:P,rootMargin:'800px 0px'});P.querySelectorAll('canvas').forEach(c=>io.observe(c))}
 async function load(){if(doc){watch();return}if(busy)return;busy=1;M.textContent='카탈로그를 불러오는 중입니다. (약 14 MB)';
- try{await lib();pdfjsLib.GlobalWorkerOptions.workerSrc=LIB+'pdf.worker.min.js';
-  doc=await pdfjsLib.getDocument({url:FILE,isEvalSupported:false,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;
+ let file=null;
+ try{if(location.protocol!=='file:'){file=await find();if(!file){M.textContent='PDF 파일을 찾지 못했습니다(404). 이 페이지와 pdf 폴더에 terraco-eifs-catalog.pdf 를 올려 주세요. 방금 올렸다면 2~3분 뒤 새로고침하세요.';A.hidden=true;busy=0;return}A.href=file;A.hidden=false}
+  await lib();pdfjsLib.GlobalWorkerOptions.workerSrc=LIB+'pdf.worker.min.js';
+  doc=await pdfjsLib.getDocument({url:file||'pdf/terraco-eifs-catalog.pdf',isEvalSupported:false,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;
   for(let i=1;i<=doc.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.width=c.height=1;c.setAttribute('aria-label','카탈로그 '+i+'쪽');P.appendChild(c)}
   M.textContent='';watch()}
  catch(e){M.textContent='화면에서 불러오지 못했습니다. 위의 「파일 열기」를 눌러 주세요.'}busy=0}

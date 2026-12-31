@@ -101,6 +101,32 @@ body.lock{overflow:hidden}
 footer{text-align:center;font-size:12px;color:var(--muted);margin-top:30px;padding-top:18px;border-top:1px solid var(--border);line-height:1.9}
 @media(max-width:620px){.conds,.keys{grid-template-columns:repeat(2,1fr)}.step{padding:16px 14px}.open-btn{font-size:0;padding:6px 9px}.open-btn:after{font-size:11px;content:"▼"}.sec.open .open-btn:after{content:"▲"}.lockup span{display:none}.lockup i{display:none}.p,.d{margin-left:20px}}
 </style>
+<style>
+.tl-flow{display:grid;grid-template-columns:repeat(6,1fr);margin:4px 0 6px;border:1px solid var(--border2);border-radius:14px;overflow:hidden}
+.tl-flow span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;font-size:13px;font-weight:700;color:#1B2440;background:#F7F8FB}
+.tl-flow span+span{border-left:1px solid var(--border2)}
+.tl-flow em{font-style:normal;font-size:11px;font-weight:800;color:#8A93AD;letter-spacing:.08em}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:18px;align-items:start;padding:22px 2px;border-bottom:1px solid var(--border2)}
+.tl li:last-child{border-bottom:0}
+.tl-no{align-self:start;font-size:34px;font-weight:200;line-height:1;color:#06307C;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tl-tx small{display:block;font-size:11px;font-weight:800;letter-spacing:.18em;color:#8A93AD}
+.tl-tx h4{margin:4px 0 6px;font-size:18px;color:#111A33;word-break:keep-all}
+.tl-tx p{margin:0;font-size:15px;line-height:1.65;color:#4A5268;word-break:keep-all}
+.tl-tx>b{display:inline-block;margin-top:10px;padding:4px 11px;border:1px solid #C9D2E8;border-radius:99px;font-size:12px;color:#06307C}
+.tl-tx details{margin-top:10px}.tl-tx summary{cursor:pointer;font-size:13px;font-weight:700;color:#06307C}
+.tl-ph{display:flex;gap:10px}
+.tl figure{margin:0}
+.tl-ph figure{width:180px}
+.tl-ph img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;box-shadow:0 8px 22px rgba(12,24,60,.14);cursor:zoom-in}
+.tl-dg{margin-top:8px!important}.tl-dg img{max-width:100%;height:auto;cursor:zoom-in}
+@media(max-width:700px){
+.tl-flow{grid-template-columns:repeat(3,1fr)}
+.tl-flow span:nth-child(4){border-left:0}.tl-flow span:nth-child(n+4){border-top:1px solid var(--border2)}
+.tl li{grid-template-columns:44px minmax(0,1fr);gap:12px 10px;align-items:start}
+.tl-no{font-size:26px}
+.tl-ph{grid-column:2}.tl-ph figure{width:auto;flex:0 1 180px;min-width:0}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -215,13 +241,16 @@ const cell=(k,cap)=>frame(PI[k],cap,PW[k]);
 const row=(...a)=>({t:'html',h:`<div class="figs">${a.map(([k,c])=>cell(k,c)).join('')}</div>`});
 const sub=x=>({t:'sub',x}),say=x=>({t:'text',items:[['p',x]]}),src={t:'html',h:SRC_EIFS};
 const warn=(title,...lines)=>({t:'note',kind:'warn',title,lines});
-const stepCard=(id,sys)=>({id,sys,no:'순서',title:'사진으로 보는 외단열 시공 순서',keys:'시공순서 시공방법 스타트트랙 접착제 단열재 화스너 메쉬 프라이머 마감재 사진',easy:'처음 보는 분은 이 6단계 흐름부터 익히세요.',blocks:[
- sub('스타트 트랙 설치'),row(['p0','바닥에서 띄워 트랙을 수평으로 고정']),
- sub('접착제 바르고 단열재 붙이기'),row(['p1','단열재 뒷면에 접착제 바르기'],['p2','벽에 눌러 붙이기']),
- sub('화스너 시공'),row(['p3','화스너(고정못)를 망치로 박기']),
- sub('메쉬 시공'),row(['p4','유리섬유 메쉬를 미장재 속에 묻기']),
- sub('프라이머 시공'),row(['p5','마감 전 프라이머를 롤러로 바르기']),
- sub('마감재 시공'),row(['p6','스타코 마감재를 흙손으로 마감']),
+const TL=[
+ ['스타트 트랙 설치','트랙','바닥에서 띄우고, 수평선에 맞춰 트랙을 고정합니다.','이격 150 mm 이상',['p0']],
+ ['접착제 바르고 단열재 붙이기','단열재','단열재 뒷면에 접착제를 바른 뒤, 벽에 눌러 붙입니다.','',['p1','p2']],
+ ['화스너 시공','화스너','접착제가 굳은 뒤 화스너(고정못)로 한 번 더 잡아 줍니다.','부착 후 24시간 이상',['p3']],
+ ['메쉬 시공','메쉬','유리섬유 메쉬를 미장재 속에 완전히 묻어 보이지 않게 합니다.','',['p4']],
+ ['프라이머 시공','프라이머','미장면이 마른 뒤, 마감 전에 프라이머를 바릅니다.','완전 건조 후',['p5']],
+ ['마감재 시공','마감','스타코 마감재를 발라 색과 무늬를 완성합니다.','',['p6']]];
+const tlHTML=sys=>`<div class="tl-flow">${TL.map((t,i)=>`<span><em>${i+1}</em>${t[1]}</span>`).join('')}</div><ol class="tl">${TL.map(([h,,d,chip,ph],i)=>`<li><div class="tl-no">0${i+1}</div><div class="tl-tx"><small>STEP ${i+1}</small><h4>${h}</h4><p>${d}</p>${chip?`<b>${chip}</b>`:''}${i===0&&sys==='fed'?`<details><summary>이격 높이 도면 보기</summary><figure class="tl-dg"><img src="${PI.dg_gap}" alt="바닥(G.L)에서 최소 150 mm (EPS 예시 도면)"></figure></details>`:''}</div><div class="tl-ph">${ph.map(k=>`<figure><img src="${PI[k]}" alt="${h}"></figure>`).join('')}</div></li>`).join('')}</ol>`;
+const stepCard=(id,sys)=>({id,sys,no:'순서',title:'사진으로 보는 외단열 시공 순서',keys:'시공순서 시공방법 스타트트랙 접착제 단열재 화스너 메쉬 프라이머 마감재 사진',easy:'처음 보는 분은 이 6단계 흐름부터 익히세요. 사진을 누르면 크게 보입니다.',blocks:[
+ {t:'html',h:tlHTML(sys)},
  warn('사진은 EPS 보드 기준의 일반 시공 모습입니다',sys==='fed'?'FED MD는 여기에 배수 트랙 · 습기차단막이 더해지고, 접착제는 수직줄(너치드) 방식입니다. 아래 단계별 설명을 따르세요.':'PF 보드는 알루미늄면에 PF프라이머를 먼저 바르는 등 차이가 있습니다. 아래 단계별 설명을 따르세요.'),src]});
 const patCard=(id,sys)=>({id,sys,no:'패턴',title:'스타코 마감 방법별 패턴 모음',keys:'패턴 무늬 질감 견본 뿜칠 스프레이 스터코 흙손 미장 로울러 롤러 스크래핑 긁기 스톤 점보칩 아트스톤 플렉시텍스',easy:'같은 마감재도 바르는 도구에 따라 무늬가 달라집니다. 사진을 누르면 크게 보입니다.',blocks:[
  sub('흙손(미장) 마감'),say('흙손으로 펴 바른 뒤 흙손의 움직임으로 무늬를 냅니다.'),
@@ -246,7 +275,7 @@ const patCard=(id,sys)=>({id,sys,no:'패턴',title:'스타코 마감 방법별 �
  D.cards.splice(at('system')+1,0,stepCard('psteps','pf'));D.cards.splice(at('finish'),0,patCard('ppat','pf'));
  const gap=k=>[sub('하지면에서 띄우는 높이'),row([k,'바닥(G.L)에서 최소 150 mm (예시 도면)']),src];
  const det=[sub('디테일 메쉬를 붙이는 위치'),row(['dg_mesh','개구부 둘레 · 코너 · 시작부 (치수 mm)']),src];
- add('acc1',...gap('dg_gap_pf'));D.cards[at('fsteps')].blocks.splice(2,0,{t:'html',h:`<div class="figs">${cell('dg_gap','바닥(G.L)에서 최소 150 mm (EPS 예시 도면)')}</div>`});add('fmix',...det);add('mix',...det);
+ add('acc1',...gap('dg_gap_pf'));add('fmix',...det);add('mix',...det);
  add('fastener',{t:'note',kind:'warn',title:'수치가 서로 다릅니다 : 일반벽면 화스너 개수',lines:['위 표 : 8 m 이상 일반벽면 4.3개/㎡','테라코 EIFS 카탈로그(2025) : 4개/㎡','시공 전 테라코 또는 도면 기준을 확인하세요.']});
  add('fmesh',sub('개구부 메쉬미장 모습'),row(['hero','창 둘레에 메쉬를 묻는 모습']),src);
  Object.assign(LOOK,{fsteps:['시공 순서','#06307C',grid('#06307c1f')],psteps:['시공 순서','#06307C',grid('#06307c1f')],fpat:['마감 패턴','#B45A24',speck('#b45a2470')],ppat:['마감 패턴','#B45A24',speck('#b45a2470')]});

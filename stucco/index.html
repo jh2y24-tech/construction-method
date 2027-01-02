@@ -167,6 +167,12 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:30px;paddi
 .collage ol{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px 14px;margin:12px 0 0;padding:0;font-size:13px;font-weight:700;color:#1B2440}
 .collage ol b{color:#06307C;margin-right:4px}
 </style>
+<style>
+/* 패턴 모음: 제목·설명을 견본 사진 위에 */
+#fpat .tl>li,#ppat .tl>li{display:flex;flex-direction:column}
+#fpat .tl>li>.tl-tx,#ppat .tl>li>.tl-tx{order:-1;border-bottom:1px solid var(--border2)}
+#fpat .tl>li>.tl-media,#ppat .tl>li>.tl-media{padding-top:16px;border-bottom:0}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -424,8 +430,6 @@ document.querySelectorAll('#main section.sec').forEach(sec=>{
   const li=document.createElement('li'),media=document.createElement('div'),tx=document.createElement('div');media.className='tl-media';tx.className='tl-tx';
   st.querySelectorAll(':scope>.figs,:scope>figure').forEach(f=>media.append(f));
   tx.innerHTML=`<h4>${title}</h4>`;tx.append(...st.childNodes);
-  const items=[...tx.querySelectorAll(':scope>.n')];
-  if(items.length>5){const d=document.createElement('details');d.innerHTML=`<summary>나머지 ${items.length-4}개 항목 더 보기</summary><div class="more"></div>`;items[3].after(d);d.lastElementChild.append(...items.slice(4))}
   if(seq&&heads.length>1){const t=document.createElement('span');t.className='tl-badge';t.textContent='STEP '+(i+1);(media.childNodes.length?media:tx).prepend(t)}
   if(media.querySelector('img'))li.append(media);li.append(tx);
   const ol=document.createElement('ol');ol.className='tl one';ol.append(li);st.append(ol);st.classList.add('card-step')});

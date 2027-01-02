@@ -125,6 +125,20 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:30px;paddi
 .tl-flow span:nth-child(4){border-left:0}.tl-flow span:nth-child(n+4){border-top:1px solid var(--border2)}
 .tl{grid-template-columns:1fr}}
 </style>
+<style>
+.tl.one{grid-template-columns:1fr}.tl.one li{grid-column:auto}
+.tl-art{position:relative;background:#F3F5FA;border-bottom:1px solid var(--border2)}
+.tl-art svg{display:block;width:100%;height:auto;max-height:440px;font-family:var(--sans);font-weight:700}
+.tl-art>span{position:absolute;left:12px;top:12px;padding:6px 12px;border-radius:99px;background:rgba(6,30,88,.9);color:#fff;font-size:12px;font-weight:800;letter-spacing:.1em}
+.tl-flow.three{grid-template-columns:repeat(3,1fr)}
+.tl-flow.three span:nth-child(n){border-top:0}.tl-flow.three span+span{border-left:1px solid var(--border2)}
+.tl-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tl-chips b{padding:4px 11px;border:1px solid #C9D2E8;border-radius:99px;font-size:12px;color:#06307C}
+.tl-cap{font-size:12px;color:var(--muted);text-align:center;padding:6px 12px 10px}
+.figs.mini{align-items:stretch}
+.figs.mini>figure{display:flex;flex-direction:column;flex:1 1 200px;width:auto!important;max-width:300px;border:1px solid var(--border2);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(12,24,60,.08)}
+.figs.mini .frame{flex:1;display:flex;align-items:center;justify-content:center;min-height:170px;border:0;border-radius:0;padding:14px}
+.figs.mini figcaption{margin:0;padding:12px 14px;border-top:1px solid var(--border2);font-size:14px;color:#111A33}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -135,7 +149,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:30px;paddi
    <div class="eyebrow">TERRACO EIFS · APPLICATION GUIDE</div>
    <h1 id="h1"></h1>
    <p id="hp"></p>
-   <div class="pdf"><button type="button" id="catbtn">테라코 카탈로그 원본 보기 (PDF)</button></div>
+   <div class="pdf"><button type="button" id="catbtn">테라코 카탈로그 원본 보기 (PDF)</button><button type="button" id="pfbtn">심재준불연 PF 시스템 원본 (PDF)</button></div>
    <div class="pdf" id="pdfbtn"><button type="button" data-spec="semi">준불연 마감 시방서 보기</button><button type="button" data-spec="non">불연 마감 시방서 보기</button></div>
   </div>
  </div>
@@ -211,7 +225,7 @@ function block(b){switch(b.t){
 case'text':return b.items.map(([k,v])=>{if(k==='n'){const no=v.charCodeAt(0)-0x245F;return `<div class="n"><i>${no>0&&no<21?no:'·'}</i><span>${esc(v.replace(/^[①-⑳]\s*/,''))}</span></div>`}return `<div class="${k}">${esc(v)}</div>`}).join('');
 case'img':return fig(b.n,b.alt);
 case'html':return b.h;
-case'figs':return `<div class="figs">${b.x.map(([k,alt,w])=>frame(D.pdf[k],alt,w)).join('')}</div>`;
+case'figs':return `<div class="figs${b.x.every(x=>x[2]<=250)?' mini':''}">${b.x.map(([k,alt,w])=>frame(D.pdf[k],alt,w)).join('')}</div>`;
 case'note':return b.kind==='warn'?`<div class="warn"><strong>${b.title}</strong><ul>${b.lines.map(l=>`<li>${l}</li>`).join('')}</ul></div>`:`<details><summary>${b.title}</summary><ul>${b.lines.map(l=>`<li>${l}</li>`).join('')}</ul></details>`;
 case'table':return table(b.head,b.rows);
 case'fcalc':return `<div class="calc"><label for="fkg">스치로본드 수퍼 사용량 (kg)</label><input id="fkg" type="number" min="0" step="any" inputmode="decimal" value="22"><div class="quick">${[['반 통',11],['1통',22],['5통',110],['10통',220]].map(([n,v])=>`<button type="button" data-kg="${v}">${n}</button>`).join('')}</div><div id="fout" aria-live="polite"></div></div>`;
@@ -294,6 +308,46 @@ Object.assign(PI,{"ac_track": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAA
  D.cards.splice(D.cards.indexOf(card('fcalc')),0,m1);D.cards.splice(D.cards.indexOf(card('calc')),0,m2);
  Object.assign(LOOK,{fmat:['자재 안내','#566273',stripe('#56627330',45)],pmat:['자재 안내','#566273',stripe('#56627330',45)]});
 }
+/* 본시공 전 준비 : 사진 순서 카드와 같은 디자인 (그림은 직접 그린 설명도) */
+(()=>{
+const c=D.cards.find(x=>x.id==='fprep');if(!c)return;
+const svg=(label,body)=>`<svg viewBox="0 0 600 370" role="img" aria-label="${label}">${body}</svg>`;
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="19" fill="#141B2E" ${o}>${t}</text>`;
+const line=p=>`<path d="${p}" stroke="#06307C" stroke-width="2.5" fill="none"/>`;
+const ART=[
+svg('3미터 직선자를 벽에 대고 6밀리미터 이상 틈이 있는지 확인하는 그림',
+ `<rect x="70" y="40" width="130" height="300" fill="#C9CCD3"/><path d="M200 40V120Q176 190 200 260V340" fill="#F3F5FA"/><path d="M200 40V120Q176 190 200 260V340" stroke="#7B808C" stroke-width="3" fill="none"/>
+ <rect x="201" y="55" width="22" height="270" rx="3" fill="#F2B632" stroke="#9A6E0B" stroke-width="2"/>
+ ${line('M189 190H320')}<circle cx="189" cy="190" r="5" fill="#D23B2E"/>
+ ${T(330,185,'틈이 6 mm 이상이면')}${T(330,212,'바탕을 먼저 바로잡기','fill="#D23B2E"')}
+ ${line('M223 80H320')}${T(330,86,'3 m 직선자')}
+ ${line('M120 300H320')}${T(330,306,'콘크리트 28일 이상 양생')}`),
+svg('벽 하단에 배수 트랙을 고정하고 쉬딩테이프를 붙인 단면 그림',
+ `<rect x="90" y="30" width="110" height="300" fill="#C9CCD3"/>
+ <path d="M200 250h14v40h96v-16h12v28H200z" fill="#8E97A8" stroke="#4B5366" stroke-width="2"/>
+ <rect x="214" y="70" width="96" height="219" fill="#fff" stroke="#9AA3B8" stroke-width="2" stroke-dasharray="7 6"/>
+ <path d="M201 205V286H240" stroke="#1D9A6C" stroke-width="7" fill="none"/>
+ <path d="M197 272h36" stroke="#141B2E" stroke-width="5"/><circle cx="233" cy="272" r="6" fill="#141B2E"/>
+ ${line('M262 120H350')}${T(360,118,'단열재 (다음 공정)','fill="#586178"')}
+ ${line('M204 225H350')}${T(360,231,'쉬딩테이프','fill="#137552"')}
+ ${line('M233 272H350')}${T(360,278,'앙카로 고정')}
+ ${line('M300 302V322H350')}${T(360,328,'배수용 트랙')}
+ ${T(100,190,'벽체')}`),
+svg('바탕벽 전체에 습기차단막 코팅제를 2회 이상 바른 단면 그림',
+ `<rect x="70" y="30" width="130" height="310" fill="#C9CCD3"/>
+ <rect x="200" y="30" width="18" height="310" fill="#4FB894"/><rect x="218" y="30" width="18" height="310" fill="#1D9A6C"/>
+ <rect x="282" y="130" width="34" height="96" rx="17" fill="#fff" stroke="#4B5366" stroke-width="3"/><path d="M316 178h30v70" stroke="#4B5366" stroke-width="7" fill="none"/>
+ <path d="M272 138h-28m28 40h-28m28 40h-28" stroke="#1D9A6C" stroke-width="4"/>
+ ${line('M209 70H300')}${T(310,76,'1차 도포')}${line('M227 105H300')}${T(310,111,'2차 도포 (공극 없게)')}
+ ${T(310,290,'48시간 이상 완전 건조','fill="#D23B2E"')}${T(310,318,'건조 전에는 비·오염 차단')}${T(110,190,'벽체')}`)];
+const texts=c.blocks.filter(b=>b.t==='text'), fg=c.blocks.find(b=>b.t==='figs');
+const INFO=[
+ ['하지면 검사','벽이 단단하고 깨끗하며 평평한지 먼저 확인합니다. 바탕이 나쁘면 단열재가 잘 붙지 않습니다.',['양생 28일 이상','오차 6 mm 미만']],
+ ['배수 트랙 설치','벽 맨 아래와 창·문 위에 트랙을 달아, 안에 들어온 습기가 밖으로 빠지게 합니다.',['하단 · 개구부 상단','쉬딩테이프']],
+ ['습기차단막 코팅','벽 전체에 방습 코팅제를 두 번 이상 바르고 완전히 말립니다.',['2회 이상','48시간 이상 건조']]];
+const html=`<div class="tl-flow three">${['하지면 검사','배수 트랙','습기차단막'].map((t,i)=>`<span><em>${i+1}</em>${t}</span>`).join('')}</div><ol class="tl one">${INFO.map(([h,d,chips],i)=>`<li><div class="tl-art">${ART[i]}<span>STEP ${i+1}</span></div><div class="tl-cap">이해를 돕는 설명도 (실제 비례 아님)</div><div class="tl-tx"><h4>${h}</h4><p>${d}</p><div class="tl-chips">${chips.map(x=>`<b>${x}</b>`).join('')}</div><details><summary>세부 시공 항목 ${texts[i].items.length}개 보기</summary><div style="padding:0 14px 12px">${block(texts[i])}</div></details></div></li>`).join('')}</ol>${fg?block(fg):''}`;
+c.blocks=[c.blocks.find(b=>b.t==='keys'),{t:'html',h:html}];
+})();
 $('#main').innerHTML=D.cards.map(c=>{const[,col,tex]=LOOK[c.id];return `<section class="sec${c.id==='fsys'||c.id==='system'?' open':''}" data-sys="${c.sys}" id="${c.id}" style="--mat:${col};--tex:${tex}"><button type="button" class="title" aria-expanded="false"><span class="num">${c.no.replace('별첨 ','A').replace(/-[①-⑤]/,m=>'-'+(m.charCodeAt(1)-0x245F))}</span><span class="tt"><h2>${c.title}</h2></span><span class="open-btn">자세히 보기</span></button><div class="panel"><p class="lead">${c.easy}</p>${steps(c)}${videos(c.id)?`<div class="step">${videos(c.id)}</div>`:''}</div></section>`}).join('');
 const cards=[...document.querySelectorAll('.sec')];
 let cur='fed';
@@ -385,31 +439,40 @@ PG.addEventListener('scroll',()=>{const y=PG.getBoundingClientRect().top+PG.clie
 </div>
 <script>
 (()=>{const ORI='테라코외단열스타코EIFS-Brochure-A4-20250211-S.pdf';
+const PFO='테라코-심재준불연-PF준불연마감재-시스템-표준시방서-230712.pdf';
 /* PDF를 올린 위치·이름이 달라도 찾아 보는 후보 */
-const NAMES=['terraco-eifs-catalog.pdf',ORI,ORI.normalize('NFD'),'terraco-eifs-catalog.pdf.pdf','terraco-eifs-catalog.PDF'];
-const CAND=['pdf/terraco-eifs-catalog.pdf',...NAMES,...NAMES.map(n=>'../'+n),'images/terraco-eifs-catalog.pdf'];
+const where=n=>['pdf/terraco-eifs-catalog.pdf'===n?n:'pdf/'+n,n,'../'+n,'../pdf/'+n];
+const DOCS={
+ cat:{title:'테라코 EIFS 카탈로그 (2025)',file:'terraco-eifs-catalog.pdf',names:['terraco-eifs-catalog.pdf',ORI,ORI.normalize('NFD'),'terraco-eifs-catalog.pdf.pdf','terraco-eifs-catalog.PDF']},
+ pf:{title:'테라코 심재준불연 PF 시스템',file:'terraco-pf-system.pdf',names:['terraco-pf-system.pdf',PFO,PFO.normalize('NFD'),'terraco-pf-system.pdf.pdf','terraco-pf-system.PDF']}};
+let cur=DOCS.cat;
 const A=document.querySelector('#cat .bar a');
-async function find(){for(const f of CAND){try{if((await fetch(f,{method:'HEAD'})).ok)return f}catch(e){}}return null}
+async function find(d){for(const f of d.names.flatMap(where)){try{if((await fetch(f,{method:'HEAD'})).ok)return f}catch(e){}}return null}
 const LIB='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const box=document.getElementById('cat'),P=document.getElementById('catpages'),M=document.getElementById('catmsg'),Z=document.getElementById('catzoom');
-let doc,io,busy,queue=Promise.resolve();
+let doc,io,busy,seq=0,queue=Promise.resolve();
 const lib=()=>window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src=LIB+'pdf.min.js';t.onload=ok;t.onerror=()=>{t.remove();no()};document.head.appendChild(t)});
 function draw(c){queue=queue.then(async()=>{if(c.dataset.done)return;const pg=await doc.getPage(+c.dataset.p),w=c.clientWidth*Math.min(devicePixelRatio||1,2);if(!w)return;
  const v=pg.getViewport({scale:w/pg.getViewport({scale:1}).width});c.width=v.width;c.height=v.height;c.style.aspectRatio=v.width+'/'+v.height;
  await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;c.dataset.done=1}).catch(()=>{})}
 /* 화면에 보이는 쪽만 그리고, 멀어진 쪽은 비워 휴대폰 메모리를 아낌 */
 function watch(){if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting)draw(c);else if(c.dataset.done){delete c.dataset.done;c.width=c.height=1}}),{root:P,rootMargin:'800px 0px'});P.querySelectorAll('canvas').forEach(c=>io.observe(c))}
-async function load(){if(doc){watch();return}if(busy)return;busy=1;M.textContent='카탈로그를 불러오는 중입니다. (약 14 MB)';
+async function load(){if(doc){watch();return}const d=cur,my=++seq;M.textContent='문서를 불러오는 중입니다.';A.hidden=true;
  let file=null;
- try{if(location.protocol!=='file:'){file=await find();if(!file){M.textContent='PDF 파일을 찾지 못했습니다(404). 이 페이지와 pdf 폴더에 terraco-eifs-catalog.pdf 를 올려 주세요. 방금 올렸다면 2~3분 뒤 새로고침하세요.';A.hidden=true;busy=0;return}A.href=file;A.hidden=false}
+ try{if(location.protocol!=='file:'){file=await find(d);if(my!==seq)return;if(!file){M.textContent='PDF 파일을 찾지 못했습니다(404). pdf 폴더에 '+d.file+' 이름으로 올려 주세요. 방금 올렸다면 2~3분 뒤 새로고침하세요.';return}}
+  A.href=file||'pdf/'+d.file;A.hidden=false;
   await lib();pdfjsLib.GlobalWorkerOptions.workerSrc=LIB+'pdf.worker.min.js';
-  doc=await pdfjsLib.getDocument({url:file||'pdf/terraco-eifs-catalog.pdf',isEvalSupported:false,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;
-  for(let i=1;i<=doc.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.width=c.height=1;c.setAttribute('aria-label','카탈로그 '+i+'쪽');P.appendChild(c)}
+  const got=await pdfjsLib.getDocument({url:file||'pdf/'+d.file,isEvalSupported:false,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;
+  if(my!==seq)return;doc=got;
+  for(let i=1;i<=doc.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.width=c.height=1;c.setAttribute('aria-label',d.title+' '+i+'쪽');P.appendChild(c)}
   M.textContent='';watch()}
- catch(e){M.textContent='화면에서 불러오지 못했습니다. 위의 「파일 열기」를 눌러 주세요.'}busy=0}
+ catch(e){if(my===seq)M.textContent='화면에서 불러오지 못했습니다. 위의 「파일 열기」를 눌러 주세요.'}}
+function open(d){if(d!==cur){cur=d;doc=null;seq++;P.querySelectorAll('canvas').forEach(c=>c.remove());P.scrollTop=0}
+ document.querySelector('#cat .bar b').textContent=d.title;box.setAttribute('aria-label',d.title);box.hidden=false;document.body.classList.add('lock');try{history.pushState({cat:1},'')}catch(e){}load();document.getElementById('catx').focus()}
 function hide(){box.hidden=true;document.body.classList.remove('lock');if(io)io.disconnect()}
 function close(){if(history.state&&history.state.cat)history.back();else hide()}
-document.getElementById('catbtn').onclick=()=>{box.hidden=false;document.body.classList.add('lock');try{history.pushState({cat:1},'')}catch(e){}load();document.getElementById('catx').focus()};
+document.getElementById('catbtn').onclick=()=>open(DOCS.cat);
+document.getElementById('pfbtn').onclick=()=>open(DOCS.pf);
 document.getElementById('catx').onclick=close;
 addEventListener('popstate',()=>{if(!box.hidden)hide()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)close()});
 Z.onclick=()=>{const on=P.classList.toggle('big');Z.textContent=on?'화면 맞춤':'크게 보기';P.querySelectorAll('canvas').forEach(c=>delete c.dataset.done);if(doc)watch()};
